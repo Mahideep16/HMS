@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply antialiased scroll-smooth;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    @apply bg-brand-bg text-brand-text selection:bg-emerald-100 selection:text-emerald-900;
+  }
+
+  * {
+    @apply border-brand-border;
+  }
+
+  /* Custom Clean Minimalist Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #c3d4ca;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #167D55;
+  }
+}
+
+@layer components {
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-brand-primary focus:ring-offset-2 transition-all duration-150;
+  }
+
+  /* Senior UI Glassmorphism & Card Elevation Standards */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(223, 234, 226, 0.8);
+  }
+
+  .premium-shadow {
+    box-shadow: 0 1px 3px 0 rgba(16, 91, 62, 0.05), 0 10px 25px -5px rgba(16, 91, 62, 0.04);
+  }
+
+  .premium-shadow-hover {
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .premium-shadow-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px -8px rgba(16, 91, 62, 0.12), 0 4px 6px -2px rgba(16, 91, 62, 0.04);
+  }
+
+  .clinical-gradient {
+    background: linear-gradient(135deg, #105B3E 0%, #167D55 60%, #0D452F 100%);
+  }
+
+  .accent-shimmer {
+    background-size: 200% auto;
+    animation: shimmer 3s linear infinite;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
