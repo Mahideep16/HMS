@@ -19,6 +19,12 @@ import type { Doctor } from '@/lib/types';
 import {
   getStoredAppointments,
   bookAppointment,
+  getLocalDateString,
+  getTomorrowDateString,
+  getAvailableSlotsForDate,
+  getNextAvailableAppointment,
+  isSlotInPast,
+  STANDARD_OPD_SLOTS,
 } from '@/lib/appointment-service';
 import { getStoredPatients } from '@/lib/patient-service';
 import { dispatchNotification } from '@/lib/notification-service';
@@ -29,10 +35,15 @@ function BookAppointmentContent() {
 
   const preselectedDocId = searchParams.get('doctorId') || '';
 
+  // Calculate real-time intelligent default slot and date
+  const initialSchedule = React.useMemo(() => getNextAvailableAppointment(), []);
+  const todayStr = getLocalDateString();
+  const tomorrowStr = getTomorrowDateString();
+
   const [selectedDept, setSelectedDept] = useState('All');
   const [selectedDoctorId, setSelectedDoctorId] = useState(preselectedDocId);
-  const [selectedDate, setSelectedDate] = useState('2026-11-14');
-  const [selectedSlot, setSelectedSlot] = useState('09:30 AM');
+  const [selectedDate, setSelectedDate] = useState(initialSchedule.date);
+  const [selectedSlot, setSelectedSlot] = useState(initialSchedule.slot);
 
   // Patient Info
   const [isExistingPatient, setIsExistingPatient] = useState(false);
@@ -55,6 +66,28 @@ function BookAppointmentContent() {
 
   const selectedDoctor = DOCTORS_DIRECTORY.find((d: Doctor) => d.id === selectedDoctorId) || filteredDoctors[0];
 
+  // Dynamic slot availability for the selected date & doctor
+  const availableSlotsList = React.useMemo(() => {
+    return getAvailableSlotsForDate(selectedDate, selectedDoctor?.id);
+  }, [selectedDate, selectedDoctor?.id]);
+
+  const hasAnyAvailableSlot = availableSlotsList.some((s) => s.available);
+  const isSelectedDateToday = selectedDate === todayStr;
+  const isSelectedDatePast = selectedDate < todayStr;
+
+  // Auto-switch slot if current selectedSlot is invalid or expired
+  useEffect(() => {
+    const isCurrentValid = availableSlotsList.some((s) => s.slot === selectedSlot && s.available);
+    if (!isCurrentValid) {
+      const firstValid = availableSlotsList.find((s) => s.available);
+      if (firstValid) {
+        setSelectedSlot(firstValid.slot);
+      } else {
+        setSelectedSlot('');
+      }
+    }
+  }, [availableSlotsList, selectedSlot]);
+
   const handleUHIDLookup = () => {
     const patients = getStoredPatients();
     const found = patients.find((p) => p.uhid.toLowerCase() === uhid.trim().toLowerCase());
@@ -71,6 +104,16 @@ function BookAppointmentContent() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedDoctor) return;
+
+    if (!selectedSlot) {
+      alert('Please select a valid upcoming time slot.');
+      return;
+    }
+
+    if (isSlotInPast(selectedDate, selectedSlot)) {
+      alert(`The selected slot (${selectedSlot} on ${selectedDate}) has already passed. Please select an upcoming slot or book for tomorrow.`);
+      return;
+    }
 
     const patientName = `${firstName.trim()} ${lastName.trim()}`;
     const cleanPhone = phone.trim();
@@ -216,10 +259,46 @@ function BookAppointmentContent() {
 
             {/* Step 2: Date & Slot */}
             <div className="rounded-2xl border border-brand-border bg-white p-6 shadow-xs space-y-4">
-              <h3 className="font-bold text-sm text-brand-text flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-brand-primary" />
-                Step 2: Choose Date & Time Slot
-              </h3>
+              <div className="flex items-center justify-between border-b border-brand-border pb-3">
+                <h3 className="font-bold text-sm text-brand-text flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-brand-primary" />
+                  Step 2: Choose Date & Time Slot
+                </h3>
+                {isSelectedDateToday && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 border border-blue-200">
+                    <Clock className="h-3 w-3" /> Same-Day Online OPD
+                  </span>
+                )}
+              </div>
+
+              {/* Real-time Status Alert when today's OPD is closed or past */}
+              {isSelectedDateToday && !hasAnyAvailableSlot && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50/90 p-4 text-xs space-y-2.5 animate-in fade-in">
+                  <div className="flex items-center gap-2 font-bold text-amber-950">
+                    <Clock className="h-4 w-4 text-amber-700 shrink-0" />
+                    <span>Today&apos;s OPD Consultations Are Closed</span>
+                  </div>
+                  <p className="text-amber-900 leading-relaxed">
+                    All outpatient consultation slots for today ({selectedDate}) have already concluded.
+                    The earliest available doctor consultations are open for <strong>Tomorrow ({tomorrowStr})</strong>.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDate(tomorrowStr)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 text-white px-4 py-2 text-xs font-bold hover:bg-emerald-900 transition-all shadow-xs cursor-pointer"
+                  >
+                    <Calendar className="h-3.5 w-3.5 text-emerald-300" />
+                    <span>Book for Tomorrow ({tomorrowStr}) →</span>
+                  </button>
+                </div>
+              )}
+
+              {isSelectedDatePast && (
+                <div className="rounded-xl border border-red-300 bg-red-50 p-3.5 text-xs text-red-800 font-semibold flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
+                  <span>The selected date ({selectedDate}) is in the past. Please select today or an upcoming date.</span>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
@@ -229,27 +308,147 @@ function BookAppointmentContent() {
                     required
                     value={selectedDate}
                     onChange={(e) => setSelectedDate(e.target.value)}
-                    min={new Date().toISOString().split('T')[0]}
-                    className="w-full rounded-lg border border-brand-border p-2.5 font-mono focus:border-brand-primary focus:outline-hidden"
+                    min={todayStr}
+                    className="w-full rounded-lg border border-brand-border p-2.5 font-mono focus:border-brand-primary focus:outline-hidden text-xs bg-white"
                   />
+                  <div className="flex items-center gap-2 mt-1.5 text-[11px] text-slate-500">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDate(todayStr)}
+                      className={`font-semibold hover:underline cursor-pointer ${selectedDate === todayStr ? 'text-emerald-700 font-bold' : ''}`}
+                    >
+                      Today
+                    </button>
+                    <span>&bull;</span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDate(tomorrowStr)}
+                      className={`font-semibold hover:underline cursor-pointer ${selectedDate === tomorrowStr ? 'text-emerald-700 font-bold' : ''}`}
+                    >
+                      Tomorrow
+                    </button>
+                  </div>
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-brand-text mb-1">Available Slot</label>
+                  <label className="block font-semibold text-brand-text mb-1">
+                    Available Slot {selectedSlot ? `(${selectedSlot})` : ''}
+                  </label>
                   <select
                     value={selectedSlot}
                     onChange={(e) => setSelectedSlot(e.target.value)}
-                    className="w-full rounded-lg border border-brand-border bg-white p-2.5 font-mono focus:border-brand-primary focus:outline-hidden"
+                    disabled={!hasAnyAvailableSlot}
+                    className="w-full rounded-lg border border-brand-border bg-white p-2.5 font-mono focus:border-brand-primary focus:outline-hidden text-xs disabled:bg-slate-100 disabled:text-slate-400"
                   >
-                    <option value="09:00 AM">09:00 AM (Morning OPD)</option>
-                    <option value="09:30 AM">09:30 AM</option>
-                    <option value="10:00 AM">10:00 AM</option>
-                    <option value="10:30 AM">10:30 AM</option>
-                    <option value="11:00 AM">11:00 AM</option>
-                    <option value="11:30 AM">11:30 AM</option>
-                    <option value="05:00 PM">05:00 PM (Evening OPD)</option>
-                    <option value="05:30 PM">05:30 PM</option>
+                    {!hasAnyAvailableSlot ? (
+                      <option value="" disabled>
+                        No upcoming slots available for this date
+                      </option>
+                    ) : (
+                      availableSlotsList.map((item) => (
+                        <option
+                          key={item.slot}
+                          value={item.slot}
+                          disabled={!item.available}
+                        >
+                          {item.slot} {item.available ? '(Available)' : item.reason === 'past' ? '(Expired / Passed)' : '(Booked)'}
+                        </option>
+                      ))
+                    )}
                   </select>
+                </div>
+              </div>
+
+              {/* Visual Interactive Time Slot Badges (Morning & Evening OPD) */}
+              <div className="pt-2 border-t border-brand-border/60 space-y-3">
+                <span className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider font-mono">
+                  Select Consultation Window:
+                </span>
+
+                {/* Morning OPD Window */}
+                <div>
+                  <span className="text-[11px] font-semibold text-slate-500 mb-1.5 block">
+                    Morning OPD (09:00 AM - 01:00 PM)
+                  </span>
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    {availableSlotsList.slice(0, 8).map((item) => {
+                      const isSelected = selectedSlot === item.slot;
+                      return (
+                        <button
+                          key={item.slot}
+                          type="button"
+                          disabled={!item.available}
+                          onClick={() => setSelectedSlot(item.slot)}
+                          className={`rounded-lg px-2.5 py-1.5 font-mono text-xs font-bold transition-all flex items-center gap-1.5 ${
+                            isSelected
+                              ? 'bg-emerald-700 text-white shadow-xs ring-2 ring-emerald-500/50'
+                              : item.available
+                              ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 cursor-pointer'
+                              : item.reason === 'past'
+                              ? 'bg-slate-100 text-slate-400 line-through cursor-not-allowed border border-slate-200'
+                              : 'bg-amber-50 text-amber-600 cursor-not-allowed border border-amber-200'
+                          }`}
+                          title={
+                            item.available
+                              ? 'Click to select this slot'
+                              : item.reason === 'past'
+                              ? 'This slot time has already passed for today'
+                              : 'Slot fully booked'
+                          }
+                        >
+                          <span>{item.slot}</span>
+                          {!item.available && (
+                            <span className="text-[9px] font-normal no-underline">
+                              {item.reason === 'past' ? 'Passed' : 'Full'}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Evening OPD Window */}
+                <div>
+                  <span className="text-[11px] font-semibold text-slate-500 mb-1.5 block">
+                    Evening OPD (04:30 PM - 07:00 PM)
+                  </span>
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    {availableSlotsList.slice(8).map((item) => {
+                      const isSelected = selectedSlot === item.slot;
+                      return (
+                        <button
+                          key={item.slot}
+                          type="button"
+                          disabled={!item.available}
+                          onClick={() => setSelectedSlot(item.slot)}
+                          className={`rounded-lg px-2.5 py-1.5 font-mono text-xs font-bold transition-all flex items-center gap-1.5 ${
+                            isSelected
+                              ? 'bg-emerald-700 text-white shadow-xs ring-2 ring-emerald-500/50'
+                              : item.available
+                              ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 cursor-pointer'
+                              : item.reason === 'past'
+                              ? 'bg-slate-100 text-slate-400 line-through cursor-not-allowed border border-slate-200'
+                              : 'bg-amber-50 text-amber-600 cursor-not-allowed border border-amber-200'
+                          }`}
+                          title={
+                            item.available
+                              ? 'Click to select this slot'
+                              : item.reason === 'past'
+                              ? 'This slot time has already passed for today'
+                              : 'Slot fully booked'
+                          }
+                        >
+                          <span>{item.slot}</span>
+                          {!item.available && (
+                            <span className="text-[9px] font-normal no-underline">
+                              {item.reason === 'past' ? 'Passed' : 'Full'}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>
@@ -349,13 +548,26 @@ function BookAppointmentContent() {
             </div>
 
             {/* Confirm & Submit */}
-            <div className="flex justify-end gap-4">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2">
+              <div className="text-xs text-slate-500">
+                {selectedSlot && hasAnyAvailableSlot && !isSelectedDatePast ? (
+                  <span>
+                    Selected: <strong className="text-slate-900">{selectedDate}</strong> at <strong className="text-emerald-700 font-bold">{selectedSlot}</strong>
+                  </span>
+                ) : (
+                  <span className="text-amber-700 font-bold">
+                    ⚠️ Please select an upcoming date and time slot to proceed.
+                  </span>
+                )}
+              </div>
+
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-8 py-3.5 text-sm font-bold text-white hover:bg-brand-primary-dark transition-colors shadow-md"
+                disabled={!selectedSlot || !hasAnyAvailableSlot || isSelectedDatePast}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-8 py-3.5 text-sm font-bold text-white hover:bg-brand-primary-dark transition-colors shadow-md disabled:bg-slate-300 disabled:cursor-not-allowed cursor-pointer"
               >
                 <CheckCircle2 className="h-4 w-4" />
-                Confirm OPD Appointment
+                <span>Confirm OPD Appointment</span>
               </button>
             </div>
           </form>

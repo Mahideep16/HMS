@@ -4,6 +4,11 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { BRAND } from '@/lib/constants';
 import {
+  getLocalDateString,
+  getNextAvailableAppointment,
+  isSlotInPast,
+} from '@/lib/appointment-service';
+import {
   Users,
   Calendar,
   Pill,
@@ -125,13 +130,16 @@ export default function HospitalDashboardPage() {
     referralSource: 'Direct Walk-in',
   });
 
-  const [appointmentForm, setAppointmentForm] = useState({
-    patient: 'sk strategies (VARA-1002) - 8560303216',
-    date: '2026-11-18',
-    time: '11:00 AM',
-    doctor: 'Dr. Suresh Mehta',
-    visitCategory: 'First Consultation',
-    chiefComplaints: '',
+  const [appointmentForm, setAppointmentForm] = useState(() => {
+    const nextApt = getNextAvailableAppointment();
+    return {
+      patient: 'sk strategies (VARA-1002) - 8560303216',
+      date: nextApt.date,
+      time: nextApt.slot || '11:00 AM',
+      doctor: 'Dr. Suresh Mehta',
+      visitCategory: 'First Consultation',
+      chiefComplaints: '',
+    };
   });
 
   const [dietTemplate, setDietTemplate] = useState('CARDIAC CHECKUP');
@@ -1220,6 +1228,14 @@ export default function HospitalDashboardPage() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                if (appointmentForm.date < getLocalDateString()) {
+                  alert(`Invalid Date: Cannot book appointment for a past date (${appointmentForm.date}).`);
+                  return;
+                }
+                if (isSlotInPast(appointmentForm.date, appointmentForm.time)) {
+                  alert(`Time Slot Expired: The slot ${appointmentForm.time} on ${appointmentForm.date} has already passed. Please select an upcoming slot.`);
+                  return;
+                }
                 alert(`Appointment confirmed for ${appointmentForm.patient} on ${appointmentForm.date} at ${appointmentForm.time}!`);
                 setShowAppointmentModal(false);
               }}
@@ -1245,6 +1261,7 @@ export default function HospitalDashboardPage() {
                   <input
                     type="date"
                     required
+                    min={getLocalDateString()}
                     value={appointmentForm.date}
                     onChange={(e) => setAppointmentForm({ ...appointmentForm, date: e.target.value })}
                     className="w-full rounded-lg border border-slate-300 p-2 text-xs font-mono"

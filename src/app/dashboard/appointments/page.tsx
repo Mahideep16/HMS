@@ -24,6 +24,12 @@ import {
 } from 'lucide-react';
 import { BRAND } from '@/lib/constants';
 import { getDemoUser } from '@/lib/auth';
+import {
+  getLocalDateString,
+  getTomorrowDateString,
+  getNextAvailableAppointment,
+  isSlotInPast,
+} from '@/lib/appointment-service';
 
 interface AppointmentItem {
   id: string;
@@ -106,6 +112,9 @@ export default function AppointmentsPage() {
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [alertBanner, setAlertBanner] = useState<string | null>(null);
 
+  const initialNext = React.useMemo(() => getNextAvailableAppointment(), []);
+  const todayStr = getLocalDateString();
+
   // New Booking Modal State (Matching Image from user)
   const [bookingForm, setBookingForm] = useState({
     patientName: 'sk strategies',
@@ -114,7 +123,7 @@ export default function AppointmentsPage() {
     appointmentType: 'First Consultation',
     doctorInCharge: 'Dr. Suresh Mehta (Senior Consultant Physician)',
     department: 'General Medicine',
-    date: '2026-11-19',
+    date: initialNext.date,
     timeSlot: '10:00 AM - 10:30 AM',
     clinicalNote: 'Comprehensive health review, routine vitals & lab checkup',
     dispatchSms: true,
@@ -148,6 +157,17 @@ export default function AppointmentsPage() {
 
   const handleBookAppointment = (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (bookingForm.date < todayStr) {
+      alert(`Invalid Date: Cannot book appointment for a past date (${bookingForm.date}).`);
+      return;
+    }
+
+    if (isSlotInPast(bookingForm.date, bookingForm.timeSlot)) {
+      alert(`Time Slot Expired: The slot ${bookingForm.timeSlot} on ${bookingForm.date} has already passed. Please select an upcoming slot or book for tomorrow.`);
+      return;
+    }
+
     const newApt: AppointmentItem = {
       id: `apt-${Date.now()}`,
       patientName: bookingForm.patientName,
@@ -490,6 +510,7 @@ export default function AppointmentsPage() {
                   <label className="block font-bold text-slate-700 mb-1">Date</label>
                   <input
                     type="date"
+                    min={todayStr}
                     value={bookingForm.date}
                     onChange={(e) => setBookingForm({ ...bookingForm, date: e.target.value })}
                     className="w-full rounded-xl border border-slate-300 p-2.5 text-xs bg-white focus:border-emerald-600 outline-none font-medium"

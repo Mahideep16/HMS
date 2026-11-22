@@ -17,14 +17,26 @@ import {
   getStoredAppointments,
   rescheduleAppointment,
   cancelAppointment,
+  getLocalDateString,
+  getTomorrowDateString,
+  getAvailableSlotsForDate,
+  getNextAvailableAppointment,
 } from '@/lib/appointment-service';
 import type { Appointment } from '@/lib/types';
 
 export default function PatientAppointmentsPage() {
+  const initialNext = React.useMemo(() => getNextAvailableAppointment(), []);
+  const todayStr = getLocalDateString();
+  const tomorrowStr = getTomorrowDateString();
+
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [rescheduleModalApt, setRescheduleModalApt] = useState<Appointment | null>(null);
-  const [newDate, setNewDate] = useState('2026-11-16');
-  const [newTime, setNewTime] = useState('11:00 AM');
+  const [newDate, setNewDate] = useState(initialNext.date);
+  const [newTime, setNewTime] = useState(initialNext.slot);
+
+  const availableRescheduleSlots = React.useMemo(() => {
+    return getAvailableSlotsForDate(newDate, rescheduleModalApt?.doctorId);
+  }, [newDate, rescheduleModalApt?.doctorId]);
 
   const loadAppointments = () => {
     const session = getPatientSession();
@@ -178,7 +190,7 @@ export default function PatientAppointmentsPage() {
                   required
                   value={newDate}
                   onChange={(e) => setNewDate(e.target.value)}
-                  min={new Date().toISOString().split('T')[0]}
+                  min={todayStr}
                   className="w-full rounded-lg border border-brand-border p-2 font-mono focus:border-brand-primary focus:outline-hidden"
                 />
               </div>
@@ -190,10 +202,11 @@ export default function PatientAppointmentsPage() {
                   onChange={(e) => setNewTime(e.target.value)}
                   className="w-full rounded-lg border border-brand-border bg-white p-2 font-mono focus:border-brand-primary focus:outline-hidden"
                 >
-                  <option value="09:30 AM">09:30 AM</option>
-                  <option value="10:00 AM">10:00 AM</option>
-                  <option value="11:00 AM">11:00 AM</option>
-                  <option value="05:30 PM">05:30 PM</option>
+                  {availableRescheduleSlots.map((item) => (
+                    <option key={item.slot} value={item.slot} disabled={!item.available}>
+                      {item.slot} {item.available ? '(Available)' : item.reason === 'past' ? '(Expired / Passed)' : '(Booked)'}
+                    </option>
+                  ))}
                 </select>
               </div>
 
