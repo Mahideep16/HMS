@@ -46,7 +46,7 @@ export default function ContactPage() {
               Contact {BRAND.name}
             </h1>
             <p className="text-base text-brand-text-secondary leading-relaxed">
-              Centrally located on National Highway 16 near Vijayawada Airport, Gannavaram. Featuring a dedicated 24x7 trauma bay, seamless patient intake, and round-the-clock emergency care.
+              Located in Davajigudem, Vidya Nagar Main Road, Near St. John&apos;s School, Gannavaram. Bringing minimally invasive laparoscopic precision, visiting neurology, and 24-hour multi-specialty emergency care.
             </p>
           </div>
         </div>
@@ -105,11 +105,13 @@ export default function ContactPage() {
                   <div>
                     <strong className="block text-sm text-brand-text font-bold">Physical Address</strong>
                     <p className="text-brand-text-secondary mt-1 leading-relaxed">
-                      {BRAND.name} <br />
-                      {BRAND.fullAddress}
+                      <strong>Vara Hospital</strong> <br />
+                      Davajigudem, Vidya Nagar Main Road, <br />
+                      Near St. John&apos;s School, <br />
+                      Gannavaram, Andhra Pradesh.
                     </p>
-                    <span className="inline-block mt-2 text-[11px] text-emerald-700 font-bold">
-                      Landmark: 5 Minutes from Vijayawada International Airport
+                    <span className="inline-block mt-2 text-[11px] text-emerald-800 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                      Landmark: Right near St. John&apos;s School, Vidya Nagar Main Road
                     </span>
                   </div>
                 </div>
@@ -119,16 +121,21 @@ export default function ContactPage() {
                     <Phone className="h-4 w-4" />
                   </div>
                   <div>
-                    <strong className="block text-sm text-brand-text font-bold">OPD Appointments & Enquiries</strong>
+                    <strong className="block text-sm text-brand-text font-bold">Reception &amp; 24/7 Emergency</strong>
                     <a
                       href={`tel:${BRAND.phone}`}
                       className="font-mono text-base font-extrabold text-emerald-800 hover:text-emerald-900 mt-0.5 block"
                     >
                       {BRAND.phone}
                     </a>
-                    <p className="text-[11px] text-brand-text-secondary mt-0.5">
-                      Monday to Sunday: 08:00 AM – 09:00 PM
-                    </p>
+                    <a
+                      href={BRAND.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] text-emerald-700 hover:underline font-semibold mt-0.5 block"
+                    >
+                      💬 WhatsApp Appointment Desk Available
+                    </a>
                   </div>
                 </div>
 
@@ -148,11 +155,13 @@ export default function ContactPage() {
                     <Clock className="h-4 w-4" />
                   </div>
                   <div>
-                    <strong className="block text-sm text-brand-text font-bold">Working Hours</strong>
-                    <p className="text-brand-text-secondary mt-0.5">
-                      <strong>Emergency & IPD:</strong> Open 24 Hours / 365 Days <br />
-                      <strong>OPD Consultations:</strong> 08:30 AM – 08:30 PM <br />
-                      <strong>Pharmacy & Diagnostics:</strong> 24x7 Continuous Service
+                    <strong className="block text-sm text-brand-text font-bold">Hospital &amp; Consultation Hours</strong>
+                    <p className="text-brand-text-secondary mt-0.5 space-y-1 text-xs">
+                      <span className="block"><strong>Emergency &amp; Trauma:</strong> Open 24 Hours (Mon–Sun)</span>
+                      <span className="block"><strong>Morning Regular OP:</strong> 10:00 AM – 01:30 PM</span>
+                      <span className="block"><strong>Evening Regular OP:</strong> 05:30 PM – 08:30 PM</span>
+                      <span className="block text-amber-700 font-medium"><strong>Dr. Naveen Thota (Neurology):</strong> Visiting Clinic (Prior Slot)</span>
+                      <span className="block"><strong>Diagnostics &amp; Pharmacy:</strong> 24/7 Support Available</span>
                     </p>
                   </div>
                 </div>
@@ -246,13 +255,13 @@ export default function ContactPage() {
                       onChange={(e) => setForm({ ...form, department: e.target.value })}
                       className="w-full rounded-xl border border-brand-border p-3 text-xs bg-white focus:border-emerald-600 outline-none transition-colors font-medium"
                     >
-                      <option>General Enquiry & Appointments</option>
-                      <option>Cardiology (Heart Care)</option>
-                      <option>Orthopedics & Joint Replacement</option>
-                      <option>Ayurvedic & Panchakarma</option>
-                      <option>Cashless Insurance & TPA Claims</option>
-                      <option>Diagnostic Lab & CT/MRI Reports</option>
-                      <option>Executive Health Checkup Packages</option>
+                      <option>General Enquiry &amp; Appointments</option>
+                      <option>Advanced Laparoscopic &amp; General Surgery (Dr. N. L. Vamsi Krishna)</option>
+                      <option>Visiting Neurology Clinic (Dr. Naveen Thota)</option>
+                      <option>ENT (Ear, Nose &amp; Throat) Care &amp; Surgeries</option>
+                      <option>Orthopedic Care &amp; Fracture/Joint Surgeries</option>
+                      <option>24/7 Emergency &amp; Critical Care</option>
+                      <option>Outpatient (OP), Diagnostics &amp; Pharmacy</option>
                     </select>
                   </div>
                 </div>

@@ -65,14 +65,14 @@ export function WebsiteHeader() {
 
             <span className="hidden md:flex items-center gap-1.5 text-emerald-200/90 font-medium text-[11px]">
               <MapPin className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-              <span>Gannavaram, NH-16 (Near Vijayawada Airport)</span>
+              <span>Davajigudem, Vidya Nagar Main Road, Gannavaram</span>
             </span>
 
             <span className="hidden lg:inline text-emerald-600">|</span>
 
             <span className="hidden lg:flex items-center gap-1.5 text-emerald-200/90 font-medium text-[11px]">
               <Award className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-              <span>NABH Standards Accredited</span>
+              <span>24-Hour Multi-Specialty &amp; Laparoscopic Center</span>
             </span>
           </div>
 
@@ -265,8 +265,7 @@ export function WebsiteFooter() {
             </div>
 
             <p className="text-slate-400 text-xs leading-relaxed max-w-sm">
-              Comprehensive 150-Bed Multispeciality Healthcare, 24x7 Trauma &amp; Emergency Center, Advanced Modular OTs,
-              and Cashless Insurance Coverage at Gannavaram, Andhra Pradesh.
+              24-Hour Multi-Specialty &amp; Laparoscopic Center in Davajigudem, Gannavaram, bringing minimally invasive surgery, neurology consultations, and 24/7 emergency response.
             </p>
 
             <div className="space-y-1.5 text-xs text-slate-300">
@@ -277,7 +276,7 @@ export function WebsiteFooter() {
               <p className="flex items-center gap-2">
                 <Phone className="h-4 w-4 text-emerald-400 shrink-0" />
                 <a href={`tel:${BRAND.phone}`} className="hover:text-white font-mono font-bold">
-                  {BRAND.phone} / {BRAND.displayPhone}
+                  {BRAND.phone} (Reception &amp; 24/7 Emergency)
                 </a>
               </p>
               <p className="flex items-center gap-2">
@@ -295,12 +294,12 @@ export function WebsiteFooter() {
               Clinical Specialities
             </h4>
             <ul className="space-y-2 text-slate-400">
-              <li><Link href="/departments" className="hover:text-white transition-colors">Cardiology &amp; Cath Lab</Link></li>
-              <li><Link href="/departments" className="hover:text-white transition-colors">Orthopedics &amp; Joint Replacement</Link></li>
-              <li><Link href="/departments" className="hover:text-white transition-colors">General &amp; Laparoscopic Surgery</Link></li>
-              <li><Link href="/departments" className="hover:text-white transition-colors">Internal Medicine &amp; Diabetology</Link></li>
-              <li><Link href="/departments" className="hover:text-white transition-colors">Emergency &amp; Critical Care (ICU)</Link></li>
-              <li><Link href="/departments" className="hover:text-white transition-colors">Pediatrics &amp; Neonatology</Link></li>
+              <li><Link href="/#services" className="hover:text-white transition-colors">24/7 Emergency &amp; Critical Care</Link></li>
+              <li><Link href="/#services" className="hover:text-white transition-colors">Advanced Laparoscopic &amp; Surgery</Link></li>
+              <li><Link href="/#services" className="hover:text-white transition-colors">ENT (Ear, Nose &amp; Throat) Care</Link></li>
+              <li><Link href="/#services" className="hover:text-white transition-colors">Orthopedics &amp; Fracture Surgeries</Link></li>
+              <li><Link href="/#services" className="hover:text-white transition-colors">Visiting Neurology Clinic</Link></li>
+              <li><Link href="/#services" className="hover:text-white transition-colors">OPD, Diagnostics &amp; 24/7 Pharmacy</Link></li>
             </ul>
           </div>
 
@@ -310,10 +309,10 @@ export function WebsiteFooter() {
               Patient &amp; Staff Access
             </h4>
             <ul className="space-y-2 text-slate-400">
-              <li><Link href="/patient/login" className="hover:text-white font-semibold text-emerald-300 transition-colors">Patient Portal Sign In</Link></li>
+              <li><a href={BRAND.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white font-semibold text-emerald-300 transition-colors">WhatsApp Appointment Desk</a></li>
               <li><Link href="/book-appointment" className="hover:text-white transition-colors">Book Doctor Appointment</Link></li>
               <li><Link href="/patient-info" className="hover:text-white transition-colors">Patient &amp; Visitor Guide</Link></li>
-              <li><Link href="/insurance" className="hover:text-white transition-colors">Cashless TPA Desk</Link></li>
+              <li><Link href="/patient/login" className="hover:text-white transition-colors">Patient Portal Sign In</Link></li>
               <li><Link href="/login" className="hover:text-white transition-colors">Doctor &amp; Staff EMR</Link></li>
               <li><Link href="/dashboard" className="hover:text-white transition-colors">Hospital Management (HMS)</Link></li>
             </ul>
@@ -325,13 +324,15 @@ export function WebsiteFooter() {
               Hospital Operations
             </h4>
             <div className="space-y-2 text-slate-400">
-              <p><strong className="text-white">Emergency &amp; Trauma:</strong><br />24 Hours &bull; 7 Days a Week</p>
-              <p><strong className="text-white">OPD Consultations:</strong><br />09:00 AM – 08:30 PM (Mon–Sat)</p>
-              <p><strong className="text-white">Diagnostic &amp; Pharmacy:</strong><br />Open 24/7 with round-the-clock service</p>
+              <p><strong className="text-white">Emergency &amp; Trauma:</strong><br />Open 24 Hours (Mon–Sun)</p>
+              <p><strong className="text-white">Morning Regular OP:</strong><br />10:00 AM – 01:30 PM</p>
+              <p><strong className="text-white">Evening Regular OP:</strong><br />05:30 PM – 08:30 PM</p>
+              <p><strong className="text-white">Dr. Naveen Thota (Neurology):</strong><br /><span className="text-amber-400">Visiting Clinic (Prior Slot)</span></p>
+              <p><strong className="text-white">Diagnostics &amp; Pharmacy:</strong><br />24/7 Support Available</p>
             </div>
             <div className="pt-2">
               <span className="inline-block rounded-lg bg-emerald-950 border border-emerald-800 text-emerald-300 px-2.5 py-1 text-[11px] font-bold">
-                NABH Quality Assured
+                24/7 Emergency &amp; Trauma Care
               </span>
             </div>
           </div>
